@@ -162,6 +162,14 @@ input::placeholder{color:#7c6b8c; font-weight:500}
 .panel b{color:var(--gold); font-weight:900}
 .bigcode{font-family:var(--ruqaa); font-size:46px; font-weight:900; letter-spacing:9px; text-align:center; color:var(--gold);
   padding:10px 0 2px; text-shadow:0 14px 34px rgba(246,203,116,.35); font-variant-numeric:tabular-nums}
+.winner{display:flex; flex-direction:column; align-items:center; gap:4px; padding:10px 0 2px}
+.cup{width:92px; height:92px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:44px; background:radial-gradient(circle at 50% 30%, rgba(246,203,116,.35), rgba(246,203,116,.06) 70%);
+  border:1px solid rgba(246,203,116,.45); box-shadow:0 20px 50px -24px #f6cb74; animation:pop .6s cubic-bezier(.2,.8,.3,1)}
+.wname{font-family:var(--ruqaa); font-size:38px; font-weight:700; line-height:1.5; color:#fff;
+  text-shadow:0 10px 30px rgba(246,203,116,.3)}
+.wtag{font-size:11.5px; font-weight:800; letter-spacing:1.5px; color:#cbb0dd; padding:4px 12px;
+  border-radius:999px; background:rgba(255,255,255,.06); border:1px solid var(--line)}
 .players{display:flex; gap:10px}
 .pcard{flex:1; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:14px 10px;
   display:flex; flex-direction:column; align-items:center; gap:7px; transition:.25s}
@@ -825,25 +833,26 @@ async function judge(done, auto) {
 
 function screenEnd() {
   const a = S.p1, b = S.p2;
-  let title, sub;
-  if (a.score === b.score) { title = "تعادل!"; sub = "نفس النقط بالظبط… يبقى الليلة دي كسبان فيها الاتنين."; }
-  else {
-    const win = a.score > b.score ? a : b, lose = a.score > b.score ? b : a;
-    const gap = win.score - lose.score;
-    title = `كسب ${win.name}`;
-    sub = gap >= 30 ? "فرق كبير… التاني عليه كارت عقاب بكرة."
-        : gap >= 10 ? "فرق محترم، بس مش بعيد."
-        : "فرق شعرة! مباراة تانية لازم.";
-  }
+  const tie = a.score === b.score;
+  const win = a.score >= b.score ? a : b;
+  const lose = a.score >= b.score ? b : a;
+  const gap = Math.abs(a.score - b.score);
+  let line;
+  if (tie) line = "نفس النقط بالظبط. يعني محدش كسب، ومحدش هيسيبها كده.";
+  else if (gap >= 30) line = `${lose.name}، الفرق ده مش هزار. العقاب الجاي عليك بجد.`;
+  else if (gap >= 10) line = `${lose.name}، فرق محترم. الليلة دي لصالح ${win.name}.`;
+  else line = `${lose.name}، فرقت ${gap} نقطة بس. مباراة تانية ولا هتسيبها كده؟`;
   return `<div class="screen">
     ${head(`<div class="mini">خلصت اللعبة</div>`)}
-    <div class="hero" style="padding:18px 0 0">
-      <div class="mark" style="animation:pop .6s ease"></div>
-      <h1 style="font-size:31px">${esc(title)}</h1>
-      <p>${esc(sub)}</p>
+    <div class="winner">
+      <div class="cup">${tie ? "🤝" : "🏆"}</div>
+      <div class="wname">${esc(tie ? "تعادل" : win.name)}</div>
+      <div class="wtag">${tie ? "محدش كسب الليلة" : "الفايز الليلة"}</div>
     </div>
     ${scoreBar()}
-    <div style="margin-top:auto" class="stack">
+    <div class="panel" style="text-align:center">${esc(line)}</div>
+    <div style="flex:1;min-height:6px"></div>
+    <div class="stack">
       <button class="btn" id="again">لعبة تانية</button>
       <button class="btn ghost" id="home">رجوع للبداية</button>
     </div>
